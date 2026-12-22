@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L'Ombre de l'Akatsuki — Compagnon Solo</title>
+  <style>
+    :root {
+      --bg-main: #09090b;
+      --bg-panel: #131318;
+      --bg-panel-elevated: #1c1c24;
+      --bg-input: #0e0e13;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --border-crimson: rgba(185, 28, 28, 0.55);
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --crimson: #dc2626;
+      --crimson-dark: #7f1d1d;
+      --crimson-glow: rgba(220, 38, 38, 0.32);
+      --gold: #d4af37;
+      --gold-soft: #f3e5ab;
+      --chakra: #3b82f6;
+      --chakra-dark: #1d4ed8;
+      --mission: #ef4444;
+      --mission-dark: #991b1b;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Fond atmosphérique avec lueur cramoisie discrète et nuages Akatsuki */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(185, 28, 28, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 80%, rgba(127, 29, 29, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.04), transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-clouds {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.07;
+    }
+
+    .bg-cloud {
+      position: absolute;
+      width: 220px;
+      height: auto;
+    }
+    .bg-cloud.c1 { top: 4%; left: -40px; transform: rotate(-6deg); }
+    .bg-cloud.c2 { top: 28%; right: -50px; width: 260px; transform: rotate(8deg); }
+    .bg-cloud.c3 { bottom: 6%; left: 10%; width: 200px; transform: rotate(4deg); }
+    .bg-cloud.c4 { bottom: 18%; right: 6%; width: 180px; transform: rotate(-5deg); }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Cartes & Panneaux */
+    .panel {
+      background: linear-gradient(180deg, rgba(25, 25, 34, 0.94), rgba(16, 16, 22, 0.96));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel-gold {
+      border-color: var(--border-gold);
+    }
+
+    .panel-crimson {
+      border-color: var(--border-crimson);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-soft);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* En-tête principal */
+    .hero {
+      padding: 18px 20px;
+      border: 1px solid var(--border-crimson);
+      background:
+        linear-gradient(135deg, rgba(127, 29, 29, 0.35), rgba(19, 19, 24, 0.95) 55%, rgba(19, 19, 24, 0.98));
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: radial-gradient(circle, #3f0a0a 0%, #140505 100%);
+      border: 1px solid rgba(220, 38, 38, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(220, 38, 38, 0.28);
+      flex-shrink: 0;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+      line-height: 1.15;
+    }
+
+    .hero h1 span {
+      color: var(--crimson);
+    }
+
+    .hero-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .hero-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .counter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-gold);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .counter-pill strong {
+      color: var(--gold);
+      font-size: 1.05rem;
+    }
+
+    /* Boutons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text-main);
+      background: var(--bg-panel-elevated);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: #272732;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      border-color: rgba(252, 165, 165, 0.7);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(161, 128, 30, 0.18));
+      border-color: rgba(212, 175, 55, 0.55);
+      color: var(--gold-soft);
+    }
+
+    .btn-gold:hover {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.34), rgba(161, 128, 30, 0.28));
+    }
+
+    .btn-chakra {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(96, 165, 250, 0.5);
+      color: #bfdbfe;
+    }
+
+    .btn-chakra:hover {
+      background: rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-mission {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+    }
+
+    .btn-mission:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    /* Alertes */
+    .alert {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert-warning {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    .alert-endgame {
+      background: rgba(220, 38, 38, 0.24);
+      border: 1px solid rgba(248, 113, 113, 0.8);
+      color: #fee2e2;
+      animation: pulseCrimson 2.2s infinite;
+    }
+
+    @keyframes pulseCrimson {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+      50% { box-shadow: 0 0 18px 2px rgba(220, 38, 38, 0.55); }
+    }
+
+    /* Barre Jetons Menace */
+    .menace-bar-wrap {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .menace-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .menace-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .menace-count {
+      color: #fca5a5;
+      font-weight: 800;
+    }
+
+    .menace-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 2px;
+      padding: 2px;
+    }
+
+    .progress-pip {
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+
+    .progress-pip.active {
+      background: linear-gradient(90deg, #ef4444, #b91c1c);
+      box-shadow: 0 0 8px rgba(220, 38, 38, 0.65);
+    }
+
+    .progress-pip.objective-mark {
+      border-bottom: 2px solid var(--gold);
+    }
+
+    /* Grille principale */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1.08fr 0.92fr;
+        align-items: start;
+      }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Sharingan Selector */
+    .sharingan-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 600px) {
+      .sharingan-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .sharingan-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      padding: 12px 8px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .sharingan-btn:hover {
+      border-color: rgba(220, 38, 38, 0.4);
+      color: var(--text-main);
+    }
+
+    .sharingan-btn.active {
+      background: linear-gradient(180deg, rgba(153, 27, 27, 0.32), rgba(24, 12, 16, 0.96));
+      border-color: var(--crimson);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(220, 38, 38, 0.28);
+    }
+
+    .sharingan-btn .lvl-tag {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .sharingan-btn .lvl-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .sharingan-btn .lvl-bonus {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fca5a5;
+      background: rgba(220, 38, 38, 0.14);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(220, 38, 38, 0.3);
+    }
+
+    .sharingan-eye {
+      width: 34px;
+      height: 34px;
+    }
+
+    .note-inline {
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--gold);
+      padding: 7px 10px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    /* Ressources Chakra & Mission */
+    .tracks-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .tracks-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .track-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .track-card.chakra-card {
+      border-color: rgba(59, 130, 246, 0.32);
+    }
+
+    .track-card.mission-card {
+      border-color: rgba(239, 68, 68, 0.32);
+    }
+
+    .track-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .track-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .cube {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .cube-blue {
+      background: linear-gradient(135deg, #60a5fa, #1d4ed8);
+      box-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
+    }
+
+    .cube-red {
+      background: linear-gradient(135deg, #f87171, #b91c1c);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+    }
+
+    .track-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .track-pips {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .track-pip {
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .track-pip.chakra-on {
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+      border-color: #93c5fd;
+      color: #fff;
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.45);
+    }
+
+    .track-pip.mission-on {
+      background: linear-gradient(180deg, #ef4444, #991b1b);
+      border-color: #fca5a5;
+      color: #fff;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
+    }
+
+    .track-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .track-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Jeton Infirmerie */
+    .infirmary-box {
+      margin-top: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .infirmary-token {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(30, 30, 40, 0.9));
+      border: 2px solid var(--gold);
+      border-radius: 999px;
+      padding: 8px 16px;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
+      font-family: inherit;
+    }
+
+    .infirmary-token:hover {
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.35);
+    }
+
+    .infirmary-token:active {
+      transform: scale(0.96);
+    }
+
+    .infirmary-token.state-2 {
+      border-color: #60a5fa;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(20, 26, 40, 0.95));
+    }
+
+    .token-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #111;
+      font-weight: 900;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .infirmary-token.state-2 .token-badge {
+      background: #60a5fa;
+    }
+
+    .token-text {
+      text-align: left;
+      line-height: 1.2;
+    }
+
+    .token-text strong {
+      display: block;
+      font-size: 0.86rem;
+    }
+
+    .token-text span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Lanceur de dé */
+    .dice-stage {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .dice-box {
+      width: 82px;
+      height: 82px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #1f1f29, #0d0d12);
+      border: 2px solid var(--gold);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 0 18px rgba(220, 38, 38, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+
+    .dice-box.rolling {
+      animation: diceSpin 0.55s ease-in-out;
+    }
+
+    @keyframes diceSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(90deg) scale(0.88); }
+      50% { transform: rotate(190deg) scale(1.08); }
+      75% { transform: rotate(280deg) scale(0.92); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    .dice-value {
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 14px rgba(220, 38, 38, 0.75);
+    }
+
+    .dice-controls {
+      flex: 1;
+      min-width: 210px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dice-roll-btn {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .manual-faces {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .face-btn {
+      padding: 8px 0;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .face-btn:hover {
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    .face-btn.active {
+      background: var(--crimson);
+      border-color: #fca5a5;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(220, 38, 38, 0.5);
+    }
+
+    /* Carte d'action du dé */
+    .action-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-crimson);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step1-banner {
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      color: var(--gold-soft);
+    }
+
+    .step1-banner strong {
+      color: #fff;
+    }
+
+    .action-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .face-pill {
+      background: var(--crimson);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .action-desc {
+      font-size: 0.88rem;
+      color: #e4e4e7;
+      line-height: 1.55;
+    }
+
+    .action-quick-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    /* Calculateur rapide Recrutement / Combat */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .calc-grid {
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+      }
+    }
+
+    .calc-mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .calc-input-group label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .calc-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-align: center;
+      font-family: inherit;
+    }
+
+    .calc-plus {
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .calc-result {
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.25), rgba(19, 19, 24, 0.95));
+      border: 1px solid var(--border-crimson);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      text-align: center;
+    }
+
+    .calc-result .res-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #fca5a5;
+      font-weight: 700;
+    }
+
+    .calc-result .res-value {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .calc-result .res-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Journal des actions */
+    .log-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+
+    .log-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--crimson);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .log-item .log-meta {
+      font-size: 0.7rem;
+      color: var(--gold);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .log-empty {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 14px;
+    }
+
+    /* Tiroir Aide-mémoire des règles */
+    .rules-toggle {
+      width: 100%;
+      justify-content: space-between;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+    }
+
+    .rules-content {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .rules-content.open {
+      display: block;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .rules-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .rule-block {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.82rem;
+    }
+
+    .rule-block h3 {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--gold-soft);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .rule-block ul, .rule-block ol {
+      padding-left: 18px;
+      color: #d4d4d8;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rule-block p {
+      color: #d4d4d8;
+    }
+
+    /* Pied de page */
+    .footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 8px 12px;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #1c1c24;
+      border: 1px solid var(--gold);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modal confirmation reset */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-crimson);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .modal-card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .modal-card p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nuages Akatsuki stylisés en arrière-plan -->
+  <div class="bg-clouds" aria-hidden="true">
+    <svg class="bg-cloud c1" viewBox="0 0 180 100" fill="none">
+      <path d="M40 78h92c20 0 34-12 34-28 0-14-10-25-24-27-3-12-14-20-27-20-12 0-22 6-27 16-4-2-9-3-14-3-16 0-29 12-31 27C28 45 18 55 18 67c0 6 10 11 22 11Z" fill="#dc2626" stroke="#fff" stroke-width="3"/>
+    </svg>
+    <svg class="bg-cloud c2" viewBox="0 0 180 100" fill="none">
+      <path d="M40 78h92c20 0 34-12 34-28 0-14-10-25-24-27-3-12-14-20-27-20-12 0-22 6-27 16-4-2-9-3-14-3-16 0-29 12-31 27C28 45 18 55 18 67c0 6 10 11 22 11Z" fill="#dc2626" stroke="#fff" stroke-width="3"/>
+    </svg>
+    <svg class="bg-cloud c3" viewBox="0 0 180 100" fill="none">
+      <path d="M40 78h92c20 0 34-12 34-28 0-14-10-25-24-27-3-12-14-20-27-20-12 0-22 6-27 16-4-2-9-3-14-3-16 0-29 12-31 27C28 45 18 55 18 67c0 6 10 11 22 11Z" fill="#dc2626" stroke="#fff" stroke-width="3"/>
+    </svg>
+    <svg class="bg-cloud c4" viewBox="0 0 180 100" fill="none">
+      <path d="M40 78h92c20 0 34-12 34-28 0-14-10-25-24-27-3-12-14-20-27-20-12 0-22 6-27 16-4-2-9-3-14-3-16 0-29 12-31 27C28 45 18 55 18 67c0 6 10 11 22 11Z" fill="#dc2626" stroke="#fff" stroke-width="3"/>
+    </svg>
+  </div>
+
+  <div class="container">
+
+    <!-- 1. EN-TÊTE & COMPTEUR DE PARTIE -->
+    <header class="panel hero">
+      <div class="hero-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="38" height="38">
+              <circle cx="32" cy="32" r="28" fill="#dc2626" stroke="#09090b" stroke-width="3"/>
+              <circle cx="32" cy="32" r="14" fill="none" stroke="#09090b" stroke-width="2.5"/>
+              <circle cx="32" cy="32" r="5" fill="#09090b"/>
+              <circle cx="32" cy="18" r="4.2" fill="#09090b"/>
+              <circle cx="44" cy="39" r="4.2" fill="#09090b"/>
+              <circle cx="20" cy="39" r="4.2" fill="#09090b"/>
+            </svg>
+          </div>
+          <div>
+            <h1>L'Ombre de <span>l'Akatsuki</span> — Compagnon Solo</h1>
+            <p class="hero-subtitle">Mode solo fanmade par Akiramatata pour Naruto Shippuden Deck Battle</p>
+          </div>
+        </div>
+
+        <div class="hero-controls">
+          <div class="counter-pill" aria-live="polite">
+            <span>Tour</span>
+            <strong id="turnDisplay">1</strong>
+          </div>
+          <button id="nextTurnBtn" class="btn btn-primary" type="button">Tour suivant ▸</button>
+          <button id="resetBtn" class="btn" type="button">Réinitialiser</button>
+        </div>
+      </div>
+
+      <!-- Alerte automatique Tour 1 -->
+      <div id="turn1Alert" class="alert alert-warning" role="status">
+        <span>⚠</span>
+        <span>Premier tour : aucune acquisition de carte Menace. (Si le dé en désigne une, laissez-la en place et résolvez l'action.)</span>
+      </div>
+
+      <!-- Alerte Fin de partie -->
+      <div id="endgameAlert" class="alert alert-endgame" style="display: none;" role="alert">
+        <span>🔥</span>
+        <span>Fin de partie ! Le 9e jeton Menace a été retiré. Procédez au décompte final (main, pioche, défausse, missions, jetons et infirmerie).</span>
+      </div>
+
+      <!-- Compteur de Jetons Menace retirés (0 à 9) -->
+      <div class="menace-bar-wrap">
+        <div class="menace-header">
+          <div class="menace-label">
+            <span>Jetons Menace retirés :</span>
+            <span class="menace-count" id="menaceDisplay">0 / 9</span>
+          </div>
+          <div class="menace-controls">
+            <button id="menaceMinusBtn" class="btn btn-sm btn-icon" type="button" aria-label="Retirer 1 jeton Menace compté">−</button>
+            <button id="menacePlusBtn" class="btn btn-sm btn-mission" type="button">+1 Menace retiré</button>
+          </div>
+        </div>
+        <div class="progress-track" id="menaceTrack" aria-label="Progression des jetons Menace"></div>
+      </div>
+    </header>
+
+    <!-- GRILLE PRINCIPALE -->
+    <div class="main-grid">
+
+      <!-- COLONNE GAUCHE : Dé & Action + Calculateur -->
+      <div class="stack">
+
+        <!-- 4. LANCEUR DE DÉ À 6 FACES & RÉSOLUTION -->
+        <section class="panel panel-crimson">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="4"/>
+                <circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/>
+                <circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/>
+                <circle cx="12" cy="12" r="1.3" fill="currentColor"/>
+                <circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/>
+                <circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/>
+              </svg>
+              Lanceur de dé &amp; Résolution
+            </h2>
+            <button id="startMadaraTurnBtn" class="btn btn-gold btn-sm" type="button">Début de tour Madara</button>
+          </div>
+
+          <div class="dice-stage">
+            <div class="dice-box" id="diceBox" aria-live="polite">
+              <span class="dice-value" id="diceValue">–</span>
+            </div>
+            <div class="dice-controls">
+              <button id="rollDiceBtn" class="btn btn-primary dice-roll-btn" type="button">Lancer le dé (1–6)</button>
+              <div class="manual-faces" role="group" aria-label="Choisir manuellement une face de dé">
+                <button class="face-btn" data-face="1" type="button">1</button>
+                <button class="face-btn" data-face="2" type="button">2</button>
+                <button class="face-btn" data-face="3" type="button">3</button>
+                <button class="face-btn" data-face="4" type="button">4</button>
+                <button class="face-btn" data-face="5" type="button">5</button>
+                <button class="face-btn" data-face="6" type="button">6</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="actionCardContainer" class="action-card">
+            <div class="step1-banner">
+              Lancez le dé ou choisissez une face (1 à 6) pour afficher l'étape 1 (acquisition sur le terrain) et l'action de Madara Uchiwa.
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. CALCULATEUR RAPIDE RECRUTEMENT / COMBAT -->
+        <section class="panel panel-gold">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="2" width="16" height="20" rx="2"/>
+                <line x1="8" y1="6" x2="16" y2="6"/>
+                <line x1="8" y1="11" x2="10" y2="11"/>
+                <line x1="14" y1="11" x2="16" y2="11"/>
+                <line x1="8" y1="15" x2="10" y2="15"/>
+                <line x1="14" y1="15" x2="16" y2="15"/>
+              </svg>
+              Calculateur rapide (Faces 5 &amp; 6)
+            </h2>
+          </div>
+
+          <div class="calc-mode-toggle">
+            <button id="calcModeRecruit" class="btn btn-sm" type="button">★ Recrutement (Face 5)</button>
+            <button id="calcModeCombat" class="btn btn-sm btn-primary" type="button">⚔ Combat (Face 6)</button>
+          </div>
+
+          <div class="calc-grid">
+            <div class="calc-input-group">
+              <label for="calcBaseInput" id="calcBaseLabel">Somme Force des cartes actives</label>
+              <input id="calcBaseInput" class="calc-input" type="number" min="0" max="99" value="0" inputmode="numeric" />
+            </div>
+            <div class="calc-plus">+</div>
+            <div class="calc-result">
+              <div class="res-label" id="calcResLabel">Total Combat (+Sharingan)</div>
+              <div class="res-value" id="calcTotalValue">0</div>
+              <div class="res-sub" id="calcSharinganSub">Sharingan : +0</div>
+            </div>
+          </div>
+
+          <div class="action-quick-buttons" style="margin-top: 12px; justify-content: space-between;">
+            <button id="calcClearBtn" class="btn btn-sm" type="button">Remettre à 0</button>
+            <button id="convertFailBtn" class="btn btn-sm btn-mission" type="button">Échec de combat → Convertir en Mission</button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- COLONNE DROITE : Sharingan, Ressources & Journal -->
+      <div class="stack">
+
+        <!-- 2. PISTE TECHNIQUE : SHARINGAN -->
+        <section class="panel panel-gold">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              Technique : Sharingan de Madara
+            </h2>
+          </div>
+
+          <div class="sharingan-grid" role="radiogroup" aria-label="Niveau du Sharingan">
+            <button class="sharingan-btn active" data-level="0" type="button" role="radio" aria-checked="true">
+              <svg class="sharingan-eye" viewBox="0 0 40 40">
+                <circle cx="20" cy="20" r="17" fill="#18181b" stroke="#52525b" stroke-width="2"/>
+                <circle cx="20" cy="20" r="4" fill="#52525b"/>
+              </svg>
+              <span class="lvl-tag">Initial</span>
+              <span class="lvl-name">Aucun</span>
+              <span class="lvl-bonus">+0 / +0</span>
+            </button>
+
+            <button class="sharingan-btn" data-level="1" type="button" role="radio" aria-checked="false">
+              <svg class="sharingan-eye" viewBox="0 0 40 40">
+                <circle cx="20" cy="20" r="17" fill="#b91c1c" stroke="#09090b" stroke-width="2"/>
+                <circle cx="20" cy="20" r="9" fill="none" stroke="#09090b" stroke-width="1.5"/>
+                <circle cx="20" cy="20" r="3" fill="#09090b"/>
+                <circle cx="20" cy="11" r="2.6" fill="#09090b"/>
+                <circle cx="28" cy="25" r="2.6" fill="#09090b"/>
+                <circle cx="12" cy="25" r="2.6" fill="#09090b"/>
+              </svg>
+              <span class="lvl-tag">Obj. 1</span>
+              <span class="lvl-name">Sharingan</span>
+              <span class="lvl-bonus">+1 / +1</span>
+            </button>
+
+            <button class="sharingan-btn" data-level="2" type="button" role="radio" aria-checked="false">
+              <svg class="sharingan-eye" viewBox="0 0 40 40">
+                <circle cx="20" cy="20" r="17" fill="#dc2626" stroke="#09090b" stroke-width="2"/>
+                <path d="M20 5 C27 14, 24 22, 20 20 C16 22, 13 14, 20 5Z" fill="#09090b"/>
+                <path d="M33 27 C24 27, 19 23, 20 20 C19 16, 26 17, 33 27Z" fill="#09090b"/>
+                <path d="M7 27 C14 17, 21 16, 20 20 C21 23, 16 27, 7 27Z" fill="#09090b"/>
+                <circle cx="20" cy="20" r="3.2" fill="#dc2626"/>
+              </svg>
+              <span class="lvl-tag">Obj. 2</span>
+              <span class="lvl-name">Mangekyō</span>
+              <span class="lvl-bonus">+3 / +2</span>
+            </button>
+
+            <button class="sharingan-btn" data-level="3" type="button" role="radio" aria-checked="false">
+              <svg class="sharingan-eye" viewBox="0 0 40 40">
+                <circle cx="20" cy="20" r="17" fill="#ef4444" stroke="#09090b" stroke-width="2"/>
+                <circle cx="20" cy="20" r="11" fill="none" stroke="#09090b" stroke-width="2.5"/>
+                <path d="M20 4 L23 20 L20 36 L17 20 Z" fill="#09090b"/>
+                <path d="M6 12 L20 20 L34 28 L18 22 Z" fill="#09090b"/>
+                <path d="M34 12 L20 20 L6 28 L22 22 Z" fill="#09090b"/>
+                <circle cx="20" cy="20" r="4" fill="#ef4444" stroke="#09090b" stroke-width="1.5"/>
+              </svg>
+              <span class="lvl-tag">Obj. 3</span>
+              <span class="lvl-name">Éternel</span>
+              <span class="lvl-bonus">+5 / +3</span>
+            </button>
+          </div>
+
+          <p class="note-inline">
+            Bonus permanents (<strong>Force / Recrutement</strong>), non cumulatifs, sans Chakra, uniquement sur les faces <strong>5 et 6</strong>. Le Fléau est sans effet.
+          </p>
+        </section>
+
+        <!-- 3. PISTES DE RESSOURCES & JETON INFIRMERIE -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="M2 17l10 5 10-5"/>
+                <path d="M2 12l10 5 10-5"/>
+              </svg>
+              Ressources &amp; Infirmerie
+            </h2>
+          </div>
+
+          <div class="tracks-grid">
+            <!-- Piste Chakra -->
+            <div class="track-card chakra-card">
+              <div class="track-top">
+                <span class="track-name"><span class="cube cube-blue"></span> Chakra</span>
+                <span class="track-value" id="chakraValue" style="color: #93c5fd;">0</span>
+              </div>
+              <div class="track-pips" id="chakraPips"></div>
+              <div class="track-actions">
+                <button id="chakraMinus" class="btn btn-sm btn-icon" type="button" aria-label="Diminuer le Chakra">−</button>
+                <button id="chakraPlus" class="btn btn-sm btn-chakra" type="button" style="flex:1;">+1 Chakra</button>
+              </div>
+              <p class="track-hint">Conservé entre les tours, sert uniquement aux soins.</p>
+            </div>
+
+            <!-- Piste Mission -->
+            <div class="track-card mission-card">
+              <div class="track-top">
+                <span class="track-name"><span class="cube cube-red"></span> Mission</span>
+                <span class="track-value" id="missionValue" style="color: #fca5a5;">0</span>
+              </div>
+              <div class="track-pips" id="missionPips"></div>
+              <div class="track-actions">
+                <button id="missionMinus" class="btn btn-sm btn-icon" type="button" aria-label="Diminuer la Mission">−</button>
+                <button id="missionPlus" class="btn btn-sm btn-mission" type="button" style="flex:1;">+1 Mission</button>
+              </div>
+              <p class="track-hint">Plafonnée à 7. Utilisée sur la face 2 (achat).</p>
+            </div>
+          </div>
+
+          <!-- Jeton Infirmerie -->
+          <div class="infirmary-box">
+            <button id="infirmaryTokenBtn" class="infirmary-token" type="button" title="Cliquer pour retourner le jeton">
+              <span class="token-badge" id="infirmaryCostBadge">3</span>
+              <span class="token-text">
+                <strong id="infirmaryTitle">Jeton Infirmerie : 3 Chakra</strong>
+                <span id="infirmarySubtitle">Premier soin → main active</span>
+              </span>
+            </button>
+            <button id="resetInfirmaryBtn" class="btn btn-gold btn-sm" type="button">Remettre sur 3</button>
+          </div>
+        </section>
+
+        <!-- 7. JOURNAL DES ACTIONS -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="8" y1="13" x2="16" y2="13"/>
+                <line x1="8" y1="17" x2="13" y2="17"/>
+              </svg>
+              Journal des actions
+            </h2>
+            <button id="clearLogBtn" class="btn btn-sm" type="button">Effacer</button>
+          </div>
+          <div class="log-list" id="logList">
+            <div class="log-empty">Aucune action enregistrée pour le moment.</div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- 6. AIDE-MÉMOIRE DES RÈGLES (RÉTRACTABLE) -->
+    <section class="panel">
+      <button id="rulesToggleBtn" class="btn rules-toggle" type="button" aria-expanded="false">
+        <span>📜 Aide-mémoire des règles — L'Ombre de l'Akatsuki</span>
+        <span id="rulesChevron">▾</span>
+      </button>
+
+      <div id="rulesContent" class="rules-content">
+        <div class="rules-grid">
+          <div class="rule-block">
+            <h3>Déroulement du tour (5 étapes)</h3>
+            <ol>
+              <li><strong>Acquisition gratuite :</strong> Retourner le jeton Infirmerie sur 3 Chakra. Lancer le dé. Madara acquiert gratuitement la carte du terrain à l'emplacement [X] (à droite de sa main active) et ignore les effets du terrain.</li>
+              <li><strong>Effet du dé :</strong> Résoudre l'action avec la main actualisée.</li>
+              <li><strong>Entretien normal</strong> (dont déplacement des cartes Menace).</li>
+              <li><strong>Tour du joueur</strong> (règles originales).</li>
+              <li><strong>Entretien normal.</strong></li>
+            </ol>
+          </div>
+
+          <div class="rule-block">
+            <h3>Ralliement Akatsuki &amp; Cartes Menace</h3>
+            <ul>
+              <li>Toute carte <strong>Akatsuki</strong> devant être éliminée du terrain par le déplacement Menace ou un autre effet rejoint directement la <strong>main active</strong> de Madara.</li>
+              <li><strong>Tour 1 :</strong> Aucune acquisition de carte Menace. Si le dé en désigne une, laissez-la en place et résolvez l'action.</li>
+              <li>Madara ignore toujours les effets d'arrivée des Menaces. Appliquez autant que possible les bonus du jeton Menace récupéré.</li>
+            </ul>
+          </div>
+
+          <div class="rule-block">
+            <h3>Cas particulier : Kakuzu</h3>
+            <ul>
+              <li><strong>Acquisition automatique :</strong> Madara prend Kakuzu sans ses jetons Masque restants, qui sont retirés du jeu sans PV.</li>
+              <li><strong>Combat (face 6) :</strong> Madara doit combattre les Masques avant Kakuzu (4 Force et 3 PV par Masque).</li>
+            </ul>
+          </div>
+
+          <div class="rule-block">
+            <h3>Main, Destination &amp; Renouvellement</h3>
+            <ul>
+              <li><strong>5 cartes actives</strong> face visible (Senseï placé à droite). Toute carte entrant en main arrive à droite ; si pleine, défaussez celle la plus à gauche.</li>
+              <li><strong>Destination :</strong> Acquisition auto / ralliement / 1er soin (3) → <em>main active</em> ; Recrutement / 2e soin (2) → <em>défausse</em> ; Combat → <em>infirmerie</em>.</li>
+              <li><strong>Renouvellement :</strong> Regrouper à gauche et piocher à droite jusqu'à 5. Pioche vide : mélanger la défausse.</li>
+            </ul>
+          </div>
+
+          <div class="rule-block">
+            <h3>Effets imposés</h3>
+            <ul>
+              <li><strong>Défausse :</strong> carte éligible au plus faible cumul Force + Recrutement.</li>
+              <li><strong>Destruction / Infirmerie :</strong> le moins de PV, puis le plus faible cumul Force + Recrutement.</li>
+              <li>En cas d'égalité finale, le joueur choisit. (Ne concerne pas les défausses normales.)</li>
+            </ul>
+          </div>
+
+          <div class="rule-block">
+            <h3>Fin de partie &amp; Crédits</h3>
+            <p style="margin-bottom: 6px;">Au <strong>9e jeton Menace retiré</strong>, appliquez la fin de partie et le décompte originaux (main, pioche, défausse, missions, jetons et infirmerie). Dépassez le score de Madara pour gagner.</p>
+            <p style="font-size: 0.76rem; color: #a1a1aa;">
+              Mode solo fanmade par <strong>Akiramatata</strong> (non officiel, gratuit, inspiré du mode Hilda de Saint Seiya Deckbuilding Asgard).<br/>
+              Jeu original : <em>Naruto Shippuden Deck Battle</em> par Maxime Babad, Nicolas Badoux et Robin Dall Armellina — Éditeur : <strong>Wannagame</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      L'Ombre de l'Akatsuki — Mode solo fanmade par Akiramatata • Nécessite le jeu de base Naruto Shippuden Deck Battle (Wannagame).
+    </footer>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal confirmation Réinitialisation -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-card">
+      <h2 id="resetModalTitle">Réinitialiser la partie ?</h2>
+      <p>Le tour reviendra à 1, les pistes Chakra/Mission/Menace à 0, le Sharingan à Aucun, et le journal sera effacé.</p>
+      <div class="modal-actions">
+        <button id="cancelResetBtn" class="btn" type="button">Annuler</button>
+        <button id="confirmResetBtn" class="btn btn-primary" type="button">Oui, réinitialiser</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SHARINGAN_LEVELS = [
+        { level: 0, name: "Aucun", force: 0, recruit: 0 },
+        { level: 1, name: "Sharingan", force: 1, recruit: 1 },
+        { level: 2, name: "Mangekyō Sharingan", force: 3, recruit: 2 },
+        { level: 3, name: "Mangekyō Sharingan éternel", force: 5, recruit: 3 }
+      ];
+
+      const DICE_ACTIONS = {
+        1: {
+          title: "Sabotage",
+          desc: "Défaussez les deux objets de coût 2 du bas. Gagnez +1 Chakra et +1 Mission. Le joueur défausse une carte au hasard. À l'entretien, les objets de coût 3 descendent."
+        },
+        2: {
+          title: "Mission",
+          desc: "Gagnez +3 Mission. Achetez au max 1 mission abordable (plus de PV finaux). Si achat : déduire le coût, appliquer les effets compatibles. Si aucun achat possible : défaussez la mission rapportant le plus de PV (égalité : moins chère, puis plus à droite) et remplacez-la."
+        },
+        3: {
+          title: "Purge et régénération",
+          desc: "Défaussez le terrain sauf Akatsuki et Menace, puis complétez immédiatement. Gagnez +3 Chakra, puis soignez obligatoirement depuis le dessus de l'infirmerie : 1er soin (3 Chakra → main active, retourner jeton sur 2), 2e soin (2 Chakra → défausse)."
+        },
+        4: {
+          title: "Neutralisation",
+          desc: "Le joueur envoie une carte de sa main de son choix à son infirmerie. Soins selon les règles originales."
+        },
+        5: {
+          title: "Recrutement",
+          desc: "Défaussez les cartes actives ayant une valeur de Recrutement (de gauche à droite, même si aucune acquisition n'est possible). Calculez total + Sharingan. Recrutez par priorité : plus de PV, puis cumul Force+Recrutement le plus élevé, puis la plus proche de l'emplacement 6."
+        },
+        6: {
+          title: "Combat",
+          desc: "Défaussez les cartes actives ayant une valeur de Force (de gauche à droite, même si aucune cible n'est vaincue). Calculez total + Sharingan. Échec (aucune cible vaincue) : convertissez toute la Force (Sharingan compris) en Mission, sans dépasser 7. Kakuzu : combattre les Masques avant (4 Force / 3 PV chacun)."
+        }
+      };
+
+      const state = {
+        turn: 1,
+        menace: 0,
+        sharingan: 0,
+        chakra: 0,
+        mission: 0,
+        infirmaryCost: 3,
+        lastDie: null,
+        calcMode: "combat",
+        log: []
+      };
+
+      // Références DOM
+      const turnDisplay = document.getElementById("turnDisplay");
+      const turn1Alert = document.getElementById("turn1Alert");
+      const endgameAlert = document.getElementById("endgameAlert");
+      const menaceDisplay = document.getElementById("menaceDisplay");
+      const menaceTrack = document.getElementById("menaceTrack");
+      const chakraValue = document.getElementById("chakraValue");
+      const chakraPips = document.getElementById("chakraPips");
+      const missionValue = document.getElementById("missionValue");
+      const missionPips = document.getElementById("missionPips");
+      const infirmaryTokenBtn = document.getElementById("infirmaryTokenBtn");
+      const infirmaryCostBadge = document.getElementById("infirmaryCostBadge");
+      const infirmaryTitle = document.getElementById("infirmaryTitle");
+      const infirmarySubtitle = document.getElementById("infirmarySubtitle");
+      const diceBox = document.getElementById("diceBox");
+      const diceValue = document.getElementById("diceValue");
+      const actionCardContainer = document.getElementById("actionCardContainer");
+      const calcBaseInput = document.getElementById("calcBaseInput");
+      const calcBaseLabel = document.getElementById("calcBaseLabel");
+      const calcResLabel = document.getElementById("calcResLabel");
+      const calcTotalValue = document.getElementById("calcTotalValue");
+      const calcSharinganSub = document.getElementById("calcSharinganSub");
+      const calcModeRecruit = document.getElementById("calcModeRecruit");
+      const calcModeCombat = document.getElementById("calcModeCombat");
+      const logList = document.getElementById("logList");
+      const toastEl = document.getElementById("toast");
+      const resetModal = document.getElementById("resetModal");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+      }
+
+      function addLog(text) {
+        const now = new Date();
+        const time = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        state.log.unshift({ turn: state.turn, time, text });
+        if (state.log.length > 40) state.log.pop();
+        renderLog();
+      }
+
+      function renderLog() {
+        if (state.log.length === 0) {
+          logList.innerHTML = '<div class="log-empty">Aucune action enregistrée pour le moment.</div>';
+          return;
+        }
+        logList.innerHTML = state.log.map(item => `
+          <div class="log-item">
+            <span>${item.text}</span>
+            <span class="log-meta">T${item.turn} • ${item.time}</span>
+          </div>
+        `).join("");
+      }
+
+      function renderTurnAndMenace() {
+        turnDisplay.textContent = state.turn;
+        turn1Alert.style.display = state.turn === 1 ? "flex" : "none";
+        endgameAlert.style.display = state.menace >= 9 ? "flex" : "none";
+        menaceDisplay.textContent = `${state.menace} / 9`;
+
+        menaceTrack.innerHTML = "";
+        for (let i = 1; i <= 9; i++) {
+          const pip = document.createElement("div");
+          pip.className = "progress-pip" + (i <= state.menace ? " active" : "");
+          pip.title = `Définir les jetons Menace retirés à ${i}`;
+          pip.addEventListener("click", () => {
+            state.menace = i === state.menace ? i - 1 : i;
+            renderTurnAndMenace();
+            addLog(`Jetons Menace retirés : ${state.menace}/9`);
+          });
+          menaceTrack.appendChild(pip);
+        }
+      }
+
+      function renderSharingan() {
+        document.querySelectorAll(".sharingan-btn").forEach(btn => {
+          const isActive = Number(btn.dataset.level) === state.sharingan;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-checked", isActive ? "true" : "false");
+        });
+        renderCalculator();
+        if (state.lastDie) renderActionCard(state.lastDie);
+      }
+
+      function renderTracks() {
+        chakraValue.textContent = state.chakra;
+        missionValue.textContent = state.mission;
+
+        chakraPips.innerHTML = "";
+        for (let i = 0; i <= 7; i++) {
+          const pip = document.createElement("button");
+          pip.type = "button";
+          pip.className = "track-pip" + (i <= state.chakra && i > 0 ? " chakra-on" : "");
+          pip.textContent = i;
+          pip.addEventListener("click", () => {
+            state.chakra = i;
+            renderTracks();
+          });
+          chakraPips.appendChild(pip);
+        }
+
+        missionPips.innerHTML = "";
+        for (let i = 0; i <= 7; i++) {
+          const pip = document.createElement("button");
+          pip.type = "button";
+          pip.className = "track-pip" + (i <= state.mission && i > 0 ? " mission-on" : "");
+          pip.textContent = i;
+          pip.addEventListener("click", () => {
+            state.mission = i;
+            renderTracks();
+          });
+          missionPips.appendChild(pip);
+        }
+      }
+
+      function renderInfirmary() {
+        const isThree = state.infirmaryCost === 3;
+        infirmaryTokenBtn.classList.toggle("state-2", !isThree);
+        infirmaryCostBadge.textContent = state.infirmaryCost;
+        infirmaryTitle.textContent = `Jeton Infirmerie : ${state.infirmaryCost} Chakra`;
+        infirmarySubtitle.textContent = isThree
+          ? "Premier soin → main active"
+          : "Second soin → défausse";
+      }
+
+      function addChakra(amount) {
+        const before = state.chakra;
+        state.chakra = Math.max(0, Math.min(7, state.chakra + amount));
+        renderTracks();
+        return state.chakra - before;
+      }
+
+      function addMission(amount) {
+        const before = state.mission;
+        state.mission = Math.max(0, Math.min(7, state.mission + amount));
+        renderTracks();
+        return state.mission - before;
+      }
+
+      function payHeal(cost) {
+        if (state.chakra < cost) {
+          showToast(`Chakra insuffisant (${state.chakra}/${cost})`);
+          return;
+        }
+        state.chakra -= cost;
+        if (cost === 3) {
+          state.infirmaryCost = 2;
+          addLog("Soin 1 payé (−3 Chakra) → main active. Jeton Infirmerie sur 2.");
+          showToast("Soin 1 payé (−3 Chakra)");
+        } else {
+          addLog("Soin 2 payé (−2 Chakra) → défausse.");
+          showToast("Soin 2 payé (−2 Chakra)");
+        }
+        renderTracks();
+        renderInfirmary();
+      }
+
+      function renderActionCard(face) {
+        const action = DICE_ACTIONS[face];
+        const s = SHARINGAN_LEVELS[state.sharingan];
+
+        document.querySelectorAll(".face-btn").forEach(b => {
+          b.classList.toggle("active", Number(b.dataset.face) === face);
+        });
+
+        let extraDesc = action.desc;
+        if (face === 5) {
+          extraDesc = action.desc.replace("total + Sharingan", `total + Sharingan (+${s.recruit})`);
+        } else if (face === 6) {
+          extraDesc = action.desc.replace("total + Sharingan", `total + Sharingan (+${s.force})`);
+        }
+
+        const turn1Note = state.turn === 1
+          ? ` <span style="color:#fde68a;font-weight:700;">(Tour 1 : si Menace, laissez-la en place !)</span>`
+          : "";
+
+        let quickButtons = "";
+        if (face === 1) {
+          quickButtons = `<button class="btn btn-sm btn-gold" type="button" id="qaFace1">Appliquer +1 Chakra &amp; +1 Mission</button>`;
+        } else if (face === 2) {
+          quickButtons = `<button class="btn btn-sm btn-mission" type="button" id="qaFace2">Appliquer +3 Mission</button>`;
+        } else if (face === 3) {
+          quickButtons = `
+            <button class="btn btn-sm btn-chakra" type="button" id="qaFace3Gain">Appliquer +3 Chakra</button>
+            <button class="btn btn-sm btn-gold" type="button" id="qaHeal3">Payer 1er soin (3 Chakra)</button>
+            <button class="btn btn-sm" type="button" id="qaHeal2">Payer 2e soin (2 Chakra)</button>
+          `;
+        } else if (face === 5) {
+          quickButtons = `<button class="btn btn-sm btn-gold" type="button" id="qaOpenRecruit">Ouvrir Calculateur Recrutement</button>`;
+        } else if (face === 6) {
+          quickButtons = `<button class="btn btn-sm btn-mission" type="button" id="qaOpenCombat">Ouvrir Calculateur Combat</button>`;
+        }
+
+        actionCardContainer.innerHTML = `
+          <div class="step1-banner">
+            <strong>Étape 1 :</strong> Acquisition gratuite sur le terrain à l'emplacement <strong>#${face}</strong> (à droite de la main active ; ignorer les effets du terrain).${turn1Note}
+          </div>
+          <div class="action-header">
+            <div class="action-title">
+              <span class="face-pill">Face ${face}</span>
+              <span>${action.title}</span>
+            </div>
+          </div>
+          <p class="action-desc">${extraDesc}</p>
+          ${quickButtons ? `<div class="action-quick-buttons">${quickButtons}</div>` : ""}
+        `;
+
+        const qa1 = document.getElementById("qaFace1");
+        if (qa1) qa1.addEventListener("click", () => {
+          addChakra(1);
+          addMission(1);
+          addLog("Face 1 (Sabotage) : +1 Chakra & +1 Mission.");
+          showToast("+1 Chakra & +1 Mission");
+        });
+
+        const qa2 = document.getElementById("qaFace2");
+        if (qa2) qa2.addEventListener("click", () => {
+          addMission(3);
+          addLog("Face 2 (Mission) : +3 Mission.");
+          showToast("+3 Mission");
+        });
+
+        const qa3 = document.getElementById("qaFace3Gain");
+        if (qa3) qa3.addEventListener("click", () => {
+          addChakra(3);
+          addLog("Face 3 (Purge) : +3 Chakra.");
+          showToast("+3 Chakra");
+        });
+
+        const qaH3 = document.getElementById("qaHeal3");
+        if (qaH3) qaH3.addEventListener("click", () => payHeal(3));
+
+        const qaH2 = document.getElementById("qaHeal2");
+        if (qaH2) qaH2.addEventListener("click", () => payHeal(2));
+
+        const qaR = document.getElementById("qaOpenRecruit");
+        if (qaR) qaR.addEventListener("click", () => {
+          state.calcMode = "recruit";
+          renderCalculator();
+          calcBaseInput.focus();
+        });
+
+        const qaC = document.getElementById("qaOpenCombat");
+        if (qaC) qaC.addEventListener("click", () => {
+          state.calcMode = "combat";
+          renderCalculator();
+          calcBaseInput.focus();
+        });
+      }
+
+      function selectDieFace(face, isRoll) {
+        state.lastDie = face;
+        diceValue.textContent = face;
+        if (face === 5) state.calcMode = "recruit";
+        if (face === 6) state.calcMode = "combat";
+        renderActionCard(face);
+        renderCalculator();
+        addLog(`${isRoll ? "Dé lancé" : "Face choisie"} : ${face} — ${DICE_ACTIONS[face].title} (Empl. #${face})`);
+      }
+
+      function renderCalculator() {
+        const s = SHARINGAN_LEVELS[state.sharingan];
+        const isCombat = state.calcMode === "combat";
+        const bonus = isCombat ? s.force : s.recruit;
+        const base = Math.max(0, parseInt(calcBaseInput.value, 10) || 0);
+        const total = base + bonus;
+
+        calcModeCombat.classList.toggle("btn-primary", isCombat);
+        calcModeRecruit.classList.toggle("btn-primary", !isCombat);
+        calcBaseLabel.textContent = isCombat
+          ? "Somme Force des cartes actives"
+          : "Somme Recrutement des cartes actives";
+        calcResLabel.textContent = isCombat
+          ? "Total Combat (+Sharingan)"
+          : "Total Recrutement (+Sharingan)";
+        calcTotalValue.textContent = total;
+        calcSharinganSub.textContent = `${s.name} : +${bonus}`;
+      }
+
+      // Événements principaux
+      document.getElementById("nextTurnBtn").addEventListener("click", () => {
+        state.turn += 1;
+        state.infirmaryCost = 3;
+        renderTurnAndMenace();
+        renderInfirmary();
+        addLog(`Passage au Tour ${state.turn} (jeton Infirmerie remis sur 3).`);
+        showToast(`Tour ${state.turn}`);
+      });
+
+      document.getElementById("startMadaraTurnBtn").addEventListener("click", () => {
+        state.infirmaryCost = 3;
+        renderInfirmary();
+        addLog("Début de tour Madara : jeton Infirmerie remis sur 3 Chakra.");
+        showToast("Jeton Infirmerie remis sur 3");
+      });
+
+      document.getElementById("menacePlusBtn").addEventListener("click", () => {
+        if (state.menace < 9) {
+          state.menace += 1;
+          renderTurnAndMenace();
+          addLog(`Jeton Menace retiré (${state.menace}/9).`);
+          if (state.menace === 9) showToast("Fin de partie atteinte (9/9) !");
+        }
+      });
+
+      document.getElementById("menaceMinusBtn").addEventListener("click", () => {
+        if (state.menace > 0) {
+          state.menace -= 1;
+          renderTurnAndMenace();
+          addLog(`Correction jetons Menace (${state.menace}/9).`);
+        }
+      });
+
+      document.querySelectorAll(".sharingan-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.sharingan = Number(btn.dataset.level);
+          renderSharingan();
+          const s = SHARINGAN_LEVELS[state.sharingan];
+          addLog(`Sharingan → ${s.name} (+${s.force} Force / +${s.recruit} Recrutement).`);
+        });
+      });
+
+      document.getElementById("chakraPlus").addEventListener("click", () => { addChakra(1); });
+      document.getElementById("chakraMinus").addEventListener("click", () => { addChakra(-1); });
+      document.getElementById("missionPlus").addEventListener("click", () => { addMission(1); });
+      document.getElementById("missionMinus").addEventListener("click", () => { addMission(-1); });
+
+      infirmaryTokenBtn.addEventListener("click", () => {
+        state.infirmaryCost = state.infirmaryCost === 3 ? 2 : 3;
+        renderInfirmary();
+        showToast(`Jeton Infirmerie : ${state.infirmaryCost} Chakra`);
+      });
+
+      document.getElementById("resetInfirmaryBtn").addEventListener("click", () => {
+        state.infirmaryCost = 3;
+        renderInfirmary();
+        showToast("Jeton Infirmerie remis sur 3");
+      });
+
+      document.getElementById("rollDiceBtn").addEventListener("click", () => {
+        diceBox.classList.remove("rolling");
+        void diceBox.offsetWidth;
+        diceBox.classList.add("rolling");
+
+        let ticks = 0;
+        const interval = setInterval(() => {
+          diceValue.textContent = Math.floor(Math.random() * 6) + 1;
+          ticks++;
+          if (ticks >= 7) {
+            clearInterval(interval);
+            const finalFace = Math.floor(Math.random() * 6) + 1;
+            selectDieFace(finalFace, true);
+          }
+        }, 65);
+      });
+
+      document.querySelectorAll(".face-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectDieFace(Number(btn.dataset.face), false);
+        });
+      });
+
+      calcModeRecruit.addEventListener("click", () => {
+        state.calcMode = "recruit";
+        renderCalculator();
+      });
+
+      calcModeCombat.addEventListener("click", () => {
+        state.calcMode = "combat";
+        renderCalculator();
+      });
+
+      calcBaseInput.addEventListener("input", renderCalculator);
+
+      document.getElementById("calcClearBtn").addEventListener("click", () => {
+        calcBaseInput.value = 0;
+        renderCalculator();
+      });
+
+      document.getElementById("convertFailBtn").addEventListener("click", () => {
+        const s = SHARINGAN_LEVELS[state.sharingan];
+        const base = Math.max(0, parseInt(calcBaseInput.value, 10) || 0);
+        const total = base + s.force;
+        if (total <= 0) {
+          showToast("Total de Force égal à 0.");
+          return;
+        }
+        addMission(total);
+        addLog(`Échec de combat : +${total} Force convertie en Mission (piste : ${state.mission}/7).`);
+        showToast(`+${total} Mission (plafond 7)`);
+      });
+
+      document.getElementById("clearLogBtn").addEventListener("click", () => {
+        state.log = [];
+        renderLog();
+      });
+
+      // Tiroir aide-mémoire
+      const rulesToggleBtn = document.getElementById("rulesToggleBtn");
+      const rulesContent = document.getElementById("rulesContent");
+      const rulesChevron = document.getElementById("rulesChevron");
+      rulesToggleBtn.addEventListener("click", () => {
+        const open = rulesContent.classList.toggle("open");
+        rulesToggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        rulesChevron.textContent = open ? "▴" : "▾";
+      });
+
+      // Modal réinitialisation
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        resetModal.classList.add("open");
+      });
+      document.getElementById("cancelResetBtn").addEventListener("click", () => {
+        resetModal.classList.remove("open");
+      });
+      document.getElementById("confirmResetBtn").addEventListener("click", () => {
+        state.turn = 1;
+        state.menace = 0;
+        state.sharingan = 0;
+        state.chakra = 0;
+        state.mission = 0;
+        state.infirmaryCost = 3;
+        state.lastDie = null;
+        state.calcMode = "combat";
+        state.log = [];
+        calcBaseInput.value = 0;
+        diceValue.textContent = "–";
+        document.querySelectorAll(".face-btn").forEach(b => b.classList.remove("active"));
+        actionCardContainer.innerHTML = `<div class="step1-banner">Lancez le dé ou choisissez une face (1 à 6) pour afficher l'étape 1 (acquisition sur le terrain) et l'action de Madara Uchiwa.</div>`;
+        renderTurnAndMenace();
+        renderSharingan();
+        renderTracks();
+        renderInfirmary();
+        renderCalculator();
+        renderLog();
+        resetModal.classList.remove("open");
+        showToast("Partie réinitialisée");
+      });
+
+      // Initialisation
+      renderTurnAndMenace();
+      renderSharingan();
+      renderTracks();
+      renderInfirmary();
+      renderCalculator();
+      renderLog();
+    })();
+  </script>
+</body>
+</html>
