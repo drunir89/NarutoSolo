@@ -92,6 +92,64 @@
       gap: 16px;
     }
 
+    /* Système d'onglets */
+    .tab-nav {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      gap: 8px;
+      padding: 6px;
+      background: linear-gradient(180deg, rgba(25, 25, 34, 0.94), rgba(16, 16, 22, 0.96));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      flex: 1 1 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      padding: 10px 16px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      color: var(--gold-soft);
+      background: rgba(212, 175, 55, 0.08);
+      border-color: var(--border-gold);
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.12) inset;
+    }
+
+    .tab-btn .tab-emoji { font-size: 1.05rem; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: contents; }
+
+    @media (max-width: 640px) {
+      .tab-btn {
+        flex: 0 0 auto;
+        font-size: 0.85rem;
+        padding: 9px 12px;
+      }
+    }
+
     /* Cartes & Panneaux */
     .panel {
       background: linear-gradient(180deg, rgba(25, 25, 34, 0.94), rgba(16, 16, 22, 0.96));
@@ -1043,6 +1101,85 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    /* Guide pas-à-pas du tour */
+    .guide-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .guide-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      text-align: left;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .guide-step:hover {
+      border-color: rgba(255, 255, 255, 0.25);
+      color: var(--text-main);
+    }
+
+    .guide-step.current {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.14), rgba(30, 30, 40, 0.9));
+      color: #fff;
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.18);
+    }
+
+    .guide-step.done {
+      opacity: 0.55;
+      color: var(--text-muted);
+    }
+
+    .guide-step.done .guide-num {
+      background: var(--success);
+      border-color: var(--success);
+      color: #06220f;
+    }
+
+    .guide-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    .guide-step.current .guide-num {
+      border-color: var(--gold);
+      color: var(--gold-soft);
+    }
+
+    .guide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .guide-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
     /* Modal confirmation reset */
     .modal-backdrop {
       position: fixed;
@@ -1167,8 +1304,40 @@
       </div>
     </header>
 
+    <!-- NAVIGATION PAR ONGLETS -->
+    <nav class="tab-nav" role="tablist" aria-label="Sections du compagnon">
+      <button class="tab-btn active" id="tabBtn-jeu" role="tab" aria-selected="true" aria-controls="tab-jeu" data-tab="jeu" type="button">
+        <span class="tab-emoji">🎲</span> Jeu
+      </button>
+      <button class="tab-btn" id="tabBtn-guide" role="tab" aria-selected="false" aria-controls="tab-guide" data-tab="guide" type="button">
+        <span class="tab-emoji">🧭</span> Guide du tour
+      </button>
+      <button class="tab-btn" id="tabBtn-regles" role="tab" aria-selected="false" aria-controls="tab-regles" data-tab="regles" type="button">
+        <span class="tab-emoji">📜</span> Règles
+      </button>
+    </nav>
+
+    <!-- 0. GUIDE PAS-À-PAS DU TOUR EN COURS -->
+    <section class="panel panel-gold tab-panel" id="guidePanel" data-tab-panel="guide" role="tabpanel" aria-labelledby="tabBtn-guide">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          Guide du tour <span id="guideTurnBadge" style="color:#fff;">1</span>
+        </h2>
+        <span class="guide-hint">Cochez une étape (ou cliquez) pour avancer</span>
+      </div>
+      <div class="guide-steps" id="guideSteps"></div>
+      <div class="guide-footer">
+        <button id="guideResetBtn" class="btn btn-sm" type="button">↺ Recommencer le tour</button>
+        <button id="guideNextTurnBtn" class="btn btn-sm btn-primary" type="button">Terminer le tour ▸</button>
+      </div>
+    </section>
+
     <!-- GRILLE PRINCIPALE -->
-    <div class="main-grid">
+    <div class="main-grid tab-panel active" data-tab-panel="jeu" role="tabpanel" aria-labelledby="tabBtn-jeu">
 
       <!-- COLONNE GAUCHE : Dé & Action + Calculateur -->
       <div class="stack">
@@ -1408,7 +1577,7 @@
     </div>
 
     <!-- 6. AIDE-MÉMOIRE DES RÈGLES (RÉTRACTABLE) -->
-    <section class="panel">
+    <section class="panel tab-panel" data-tab-panel="regles" role="tabpanel" aria-labelledby="tabBtn-regles">
       <button id="rulesToggleBtn" class="btn rules-toggle" type="button" aria-expanded="false">
         <span>📜 Aide-mémoire des règles — L'Ombre de l'Akatsuki</span>
         <span id="rulesChevron">▾</span>
@@ -1495,7 +1664,25 @@
   </div>
 
   <script>
+    /* ============================================================
+       L'OMBRE DE L'AKATSUKI — COMPAGNON SOLO (script)
+       Structure du code :
+         1. CONFIG    — constantes de règles (Sharingan, dé, limites)
+         2. ÉTAT      — état de la partie + sauvegarde localStorage
+         3. DOM       — références aux éléments
+         4. UTILITAIRES — toast, journal
+         5. RENDU     — fonctions d'affichage (pistes, dé, calculateur…)
+         6. ACTIONS   — modifications d'état (chakra, mission, soins…)
+         7. GUIDE     — guide pas-à-pas du tour
+         8. ÉVÉNEMENTS — câblage des boutons
+         9. INIT      — démarrage
+       ============================================================ */
     (function () {
+      "use strict";
+
+      /* ---------- 1. CONFIG — constantes de règles ---------- */
+
+      // Niveaux du Sharingan : bonus Force / Recrutement permanents (faces 5 & 6).
       const SHARINGAN_LEVELS = [
         { level: 0, name: "Aucun", force: 0, recruit: 0 },
         { level: 1, name: "Sharingan", force: 1, recruit: 1 },
@@ -1503,6 +1690,7 @@
         { level: 3, name: "Mangekyō Sharingan éternel", force: 5, recruit: 3 }
       ];
 
+      // Effet de chaque face du dé (1 à 6).
       const DICE_ACTIONS = {
         1: {
           title: "Sabotage",
@@ -1530,68 +1718,117 @@
         }
       };
 
+      // Limites de jeu.
+      const MAX_MENACE = 9;   // fin de partie au 9e jeton Menace retiré
+      const MAX_TRACK = 7;    // plafond des pistes Chakra et Mission
+      const HEAL_COSTS = { first: 3, second: 2 }; // coûts des soins Infirmerie
+
+      // Étapes du tour pour le guide pas-à-pas.
+      const GUIDE_STEPS = [
+        "Début de tour Madara : retourner le jeton Infirmerie sur 3 Chakra",
+        "Lancer le dé et acquérir gratuitement la carte du terrain #X",
+        "Résoudre l'effet du dé avec la main actualisée",
+        "Entretien normal (déplacement des cartes Menace)",
+        "Jouer votre tour (règles originales)",
+        "Entretien normal, puis tour suivant"
+      ];
+
+      const STORAGE_KEY = "akatsuki-solo-v1";
+
+      /* ---------- 2. ÉTAT de la partie ---------- */
+
       const state = {
         turn: 1,
         menace: 0,
         sharingan: 0,
         chakra: 0,
         mission: 0,
-        infirmaryCost: 3,
+        infirmaryCost: HEAL_COSTS.first,
         lastDie: null,
         calcMode: "combat",
+        guideDone: GUIDE_STEPS.map(() => false),
         log: []
       };
 
-      // Références DOM
-      const turnDisplay = document.getElementById("turnDisplay");
-      const turn1Alert = document.getElementById("turn1Alert");
-      const endgameAlert = document.getElementById("endgameAlert");
-      const menaceDisplay = document.getElementById("menaceDisplay");
-      const menaceTrack = document.getElementById("menaceTrack");
-      const chakraValue = document.getElementById("chakraValue");
-      const chakraPips = document.getElementById("chakraPips");
-      const missionValue = document.getElementById("missionValue");
-      const missionPips = document.getElementById("missionPips");
-      const infirmaryTokenBtn = document.getElementById("infirmaryTokenBtn");
-      const infirmaryCostBadge = document.getElementById("infirmaryCostBadge");
-      const infirmaryTitle = document.getElementById("infirmaryTitle");
-      const infirmarySubtitle = document.getElementById("infirmarySubtitle");
-      const diceBox = document.getElementById("diceBox");
-      const diceValue = document.getElementById("diceValue");
-      const actionCardContainer = document.getElementById("actionCardContainer");
-      const calcBaseInput = document.getElementById("calcBaseInput");
-      const calcBaseLabel = document.getElementById("calcBaseLabel");
-      const calcResLabel = document.getElementById("calcResLabel");
-      const calcTotalValue = document.getElementById("calcTotalValue");
-      const calcSharinganSub = document.getElementById("calcSharinganSub");
-      const calcModeRecruit = document.getElementById("calcModeRecruit");
-      const calcModeCombat = document.getElementById("calcModeCombat");
-      const logList = document.getElementById("logList");
-      const toastEl = document.getElementById("toast");
-      const resetModal = document.getElementById("resetModal");
+      // Sauvegarde / restauration automatique (localStorage).
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) { /* stockage indisponible : on ignore */ }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && typeof saved === "object") Object.assign(state, saved);
+        } catch (e) { /* sauvegarde corrompue : on repart à neuf */ }
+      }
+
+      function clearSavedState() {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* rien */ }
+      }
+
+      /* ---------- 3. DOM — références ---------- */
+
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        turnDisplay: $("turnDisplay"),
+        turn1Alert: $("turn1Alert"),
+        endgameAlert: $("endgameAlert"),
+        menaceDisplay: $("menaceDisplay"),
+        menaceTrack: $("menaceTrack"),
+        chakraValue: $("chakraValue"),
+        chakraPips: $("chakraPips"),
+        missionValue: $("missionValue"),
+        missionPips: $("missionPips"),
+        infirmaryTokenBtn: $("infirmaryTokenBtn"),
+        infirmaryCostBadge: $("infirmaryCostBadge"),
+        infirmaryTitle: $("infirmaryTitle"),
+        infirmarySubtitle: $("infirmarySubtitle"),
+        diceBox: $("diceBox"),
+        diceValue: $("diceValue"),
+        actionCardContainer: $("actionCardContainer"),
+        calcBaseInput: $("calcBaseInput"),
+        calcBaseLabel: $("calcBaseLabel"),
+        calcResLabel: $("calcResLabel"),
+        calcTotalValue: $("calcTotalValue"),
+        calcSharinganSub: $("calcSharinganSub"),
+        calcModeRecruit: $("calcModeRecruit"),
+        calcModeCombat: $("calcModeCombat"),
+        logList: $("logList"),
+        toast: $("toast"),
+        resetModal: $("resetModal"),
+        guideTurnBadge: $("guideTurnBadge"),
+        guideSteps: $("guideSteps")
+      };
+
+      /* ---------- 4. UTILITAIRES — toast & journal ---------- */
 
       let toastTimer = null;
       function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add("show");
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+        toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2200);
       }
 
       function addLog(text) {
-        const now = new Date();
-        const time = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        const time = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
         state.log.unshift({ turn: state.turn, time, text });
         if (state.log.length > 40) state.log.pop();
         renderLog();
+        saveState();
       }
 
       function renderLog() {
         if (state.log.length === 0) {
-          logList.innerHTML = '<div class="log-empty">Aucune action enregistrée pour le moment.</div>';
+          els.logList.innerHTML = '<div class="log-empty">Aucune action enregistrée pour le moment.</div>';
           return;
         }
-        logList.innerHTML = state.log.map(item => `
+        els.logList.innerHTML = state.log.map(item => `
           <div class="log-item">
             <span>${item.text}</span>
             <span class="log-meta">T${item.turn} • ${item.time}</span>
@@ -1599,26 +1836,32 @@
         `).join("");
       }
 
-      function renderTurnAndMenace() {
-        turnDisplay.textContent = state.turn;
-        turn1Alert.style.display = state.turn === 1 ? "flex" : "none";
-        endgameAlert.style.display = state.menace >= 9 ? "flex" : "none";
-        menaceDisplay.textContent = `${state.menace} / 9`;
+      /* ---------- 5. RENDU — fonctions d'affichage ---------- */
 
-        menaceTrack.innerHTML = "";
-        for (let i = 1; i <= 9; i++) {
+      // Tour, alertes et piste des jetons Menace (0 à 9).
+      function renderTurnAndMenace() {
+        els.turnDisplay.textContent = state.turn;
+        els.guideTurnBadge.textContent = state.turn;
+        els.turn1Alert.style.display = state.turn === 1 ? "flex" : "none";
+        els.endgameAlert.style.display = state.menace >= MAX_MENACE ? "flex" : "none";
+        els.menaceDisplay.textContent = `${state.menace} / ${MAX_MENACE}`;
+
+        els.menaceTrack.innerHTML = "";
+        for (let i = 1; i <= MAX_MENACE; i++) {
           const pip = document.createElement("div");
           pip.className = "progress-pip" + (i <= state.menace ? " active" : "");
           pip.title = `Définir les jetons Menace retirés à ${i}`;
           pip.addEventListener("click", () => {
             state.menace = i === state.menace ? i - 1 : i;
             renderTurnAndMenace();
-            addLog(`Jetons Menace retirés : ${state.menace}/9`);
+            addLog(`Jetons Menace retirés : ${state.menace}/${MAX_MENACE}`);
+            saveState();
           });
-          menaceTrack.appendChild(pip);
+          els.menaceTrack.appendChild(pip);
         }
       }
 
+      // Sélecteur de niveau du Sharingan.
       function renderSharingan() {
         document.querySelectorAll(".sharingan-btn").forEach(btn => {
           const isActive = Number(btn.dataset.level) === state.sharingan;
@@ -1629,79 +1872,43 @@
         if (state.lastDie) renderActionCard(state.lastDie);
       }
 
-      function renderTracks() {
-        chakraValue.textContent = state.chakra;
-        missionValue.textContent = state.mission;
-
-        chakraPips.innerHTML = "";
-        for (let i = 0; i <= 7; i++) {
+      // Piste Chakra ou Mission (pips cliquables 0 à 7).
+      function renderTrack(pipsEl, value, onClass) {
+        pipsEl.innerHTML = "";
+        for (let i = 0; i <= MAX_TRACK; i++) {
           const pip = document.createElement("button");
           pip.type = "button";
-          pip.className = "track-pip" + (i <= state.chakra && i > 0 ? " chakra-on" : "");
+          pip.className = "track-pip" + (i > 0 && i <= value ? " " + onClass : "");
           pip.textContent = i;
           pip.addEventListener("click", () => {
-            state.chakra = i;
+            if (onClass === "chakra-on") state.chakra = i;
+            else state.mission = i;
             renderTracks();
+            saveState();
           });
-          chakraPips.appendChild(pip);
-        }
-
-        missionPips.innerHTML = "";
-        for (let i = 0; i <= 7; i++) {
-          const pip = document.createElement("button");
-          pip.type = "button";
-          pip.className = "track-pip" + (i <= state.mission && i > 0 ? " mission-on" : "");
-          pip.textContent = i;
-          pip.addEventListener("click", () => {
-            state.mission = i;
-            renderTracks();
-          });
-          missionPips.appendChild(pip);
+          pipsEl.appendChild(pip);
         }
       }
 
+      function renderTracks() {
+        els.chakraValue.textContent = state.chakra;
+        els.missionValue.textContent = state.mission;
+        renderTrack(els.chakraPips, state.chakra, "chakra-on");
+        renderTrack(els.missionPips, state.mission, "mission-on");
+      }
+
+      // Jeton Infirmerie (3 = premier soin, 2 = second soin).
       function renderInfirmary() {
-        const isThree = state.infirmaryCost === 3;
-        infirmaryTokenBtn.classList.toggle("state-2", !isThree);
-        infirmaryCostBadge.textContent = state.infirmaryCost;
-        infirmaryTitle.textContent = `Jeton Infirmerie : ${state.infirmaryCost} Chakra`;
-        infirmarySubtitle.textContent = isThree
+        const isThree = state.infirmaryCost === HEAL_COSTS.first;
+        els.infirmaryTokenBtn.classList.toggle("state-2", !isThree);
+        els.infirmaryCostBadge.textContent = state.infirmaryCost;
+        els.infirmaryTitle.textContent = `Jeton Infirmerie : ${state.infirmaryCost} Chakra`;
+        els.infirmarySubtitle.textContent = isThree
           ? "Premier soin → main active"
           : "Second soin → défausse";
       }
 
-      function addChakra(amount) {
-        const before = state.chakra;
-        state.chakra = Math.max(0, Math.min(7, state.chakra + amount));
-        renderTracks();
-        return state.chakra - before;
-      }
-
-      function addMission(amount) {
-        const before = state.mission;
-        state.mission = Math.max(0, Math.min(7, state.mission + amount));
-        renderTracks();
-        return state.mission - before;
-      }
-
-      function payHeal(cost) {
-        if (state.chakra < cost) {
-          showToast(`Chakra insuffisant (${state.chakra}/${cost})`);
-          return;
-        }
-        state.chakra -= cost;
-        if (cost === 3) {
-          state.infirmaryCost = 2;
-          addLog("Soin 1 payé (−3 Chakra) → main active. Jeton Infirmerie sur 2.");
-          showToast("Soin 1 payé (−3 Chakra)");
-        } else {
-          addLog("Soin 2 payé (−2 Chakra) → défausse.");
-          showToast("Soin 2 payé (−2 Chakra)");
-        }
-        renderTracks();
-        renderInfirmary();
-      }
-
+      // Carte d'action de la face du dé (avec boutons rapides).
       function renderActionCard(face) {
         const action = DICE_ACTIONS[face];
         const s = SHARINGAN_LEVELS[state.sharingan];
@@ -1711,34 +1918,26 @@
         });
 
         let extraDesc = action.desc;
-        if (face === 5) {
-          extraDesc = action.desc.replace("total + Sharingan", `total + Sharingan (+${s.recruit})`);
-        } else if (face === 6) {
-          extraDesc = action.desc.replace("total + Sharingan", `total + Sharingan (+${s.force})`);
-        }
+        if (face === 5) extraDesc = extraDesc.replace("total + Sharingan", `total + Sharingan (+${s.recruit})`);
+        if (face === 6) extraDesc = extraDesc.replace("total + Sharingan", `total + Sharingan (+${s.force})`);
 
         const turn1Note = state.turn === 1
-          ? ` <span style="color:#fde68a;font-weight:700;">(Tour 1 : si Menace, laissez-la en place !)</span>`
+          ? ' <span style="color:#fde68a;font-weight:700;">(Tour 1 : si Menace, laissez-la en place !)</span>'
           : "";
 
-        let quickButtons = "";
-        if (face === 1) {
-          quickButtons = `<button class="btn btn-sm btn-gold" type="button" id="qaFace1">Appliquer +1 Chakra &amp; +1 Mission</button>`;
-        } else if (face === 2) {
-          quickButtons = `<button class="btn btn-sm btn-mission" type="button" id="qaFace2">Appliquer +3 Mission</button>`;
-        } else if (face === 3) {
-          quickButtons = `
+        const quickButtons = {
+          1: '<button class="btn btn-sm btn-gold" type="button" id="qaFace1">Appliquer +1 Chakra &amp; +1 Mission</button>',
+          2: '<button class="btn btn-sm btn-mission" type="button" id="qaFace2">Appliquer +3 Mission</button>',
+          3: `
             <button class="btn btn-sm btn-chakra" type="button" id="qaFace3Gain">Appliquer +3 Chakra</button>
             <button class="btn btn-sm btn-gold" type="button" id="qaHeal3">Payer 1er soin (3 Chakra)</button>
             <button class="btn btn-sm" type="button" id="qaHeal2">Payer 2e soin (2 Chakra)</button>
-          `;
-        } else if (face === 5) {
-          quickButtons = `<button class="btn btn-sm btn-gold" type="button" id="qaOpenRecruit">Ouvrir Calculateur Recrutement</button>`;
-        } else if (face === 6) {
-          quickButtons = `<button class="btn btn-sm btn-mission" type="button" id="qaOpenCombat">Ouvrir Calculateur Combat</button>`;
-        }
+          `,
+          5: '<button class="btn btn-sm btn-gold" type="button" id="qaOpenRecruit">Ouvrir Calculateur Recrutement</button>',
+          6: '<button class="btn btn-sm btn-mission" type="button" id="qaOpenCombat">Ouvrir Calculateur Combat</button>'
+        }[face] || "";
 
-        actionCardContainer.innerHTML = `
+        els.actionCardContainer.innerHTML = `
           <div class="step1-banner">
             <strong>Étape 1 :</strong> Acquisition gratuite sur le terrain à l'emplacement <strong>#${face}</strong> (à droite de la main active ; ignorer les effets du terrain).${turn1Note}
           </div>
@@ -1752,244 +1951,358 @@
           ${quickButtons ? `<div class="action-quick-buttons">${quickButtons}</div>` : ""}
         `;
 
-        const qa1 = document.getElementById("qaFace1");
-        if (qa1) qa1.addEventListener("click", () => {
-          addChakra(1);
-          addMission(1);
-          addLog("Face 1 (Sabotage) : +1 Chakra & +1 Mission.");
-          showToast("+1 Chakra & +1 Mission");
-        });
+        // Boutons rapides selon la face.
+        const on = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", fn); };
 
-        const qa2 = document.getElementById("qaFace2");
-        if (qa2) qa2.addEventListener("click", () => {
-          addMission(3);
-          addLog("Face 2 (Mission) : +3 Mission.");
-          showToast("+3 Mission");
-        });
-
-        const qa3 = document.getElementById("qaFace3Gain");
-        if (qa3) qa3.addEventListener("click", () => {
-          addChakra(3);
-          addLog("Face 3 (Purge) : +3 Chakra.");
-          showToast("+3 Chakra");
-        });
-
-        const qaH3 = document.getElementById("qaHeal3");
-        if (qaH3) qaH3.addEventListener("click", () => payHeal(3));
-
-        const qaH2 = document.getElementById("qaHeal2");
-        if (qaH2) qaH2.addEventListener("click", () => payHeal(2));
-
-        const qaR = document.getElementById("qaOpenRecruit");
-        if (qaR) qaR.addEventListener("click", () => {
-          state.calcMode = "recruit";
-          renderCalculator();
-          calcBaseInput.focus();
-        });
-
-        const qaC = document.getElementById("qaOpenCombat");
-        if (qaC) qaC.addEventListener("click", () => {
-          state.calcMode = "combat";
-          renderCalculator();
-          calcBaseInput.focus();
-        });
+        on("qaFace1", () => { addChakra(1); addMission(1); addLog("Face 1 (Sabotage) : +1 Chakra & +1 Mission."); showToast("+1 Chakra & +1 Mission"); });
+        on("qaFace2", () => { addMission(3); addLog("Face 2 (Mission) : +3 Mission."); showToast("+3 Mission"); });
+        on("qaFace3Gain", () => { addChakra(3); addLog("Face 3 (Purge) : +3 Chakra."); showToast("+3 Chakra"); });
+        on("qaHeal3", () => payHeal(HEAL_COSTS.first));
+        on("qaHeal2", () => payHeal(HEAL_COSTS.second));
+        on("qaOpenRecruit", () => { state.calcMode = "recruit"; renderCalculator(); els.calcBaseInput.focus(); });
+        on("qaOpenCombat", () => { state.calcMode = "combat"; renderCalculator(); els.calcBaseInput.focus(); });
       }
 
+      // Calculateur Recrutement / Combat (avec bonus Sharingan).
+      function renderCalculator() {
+        const s = SHARINGAN_LEVELS[state.sharingan];
+        const isCombat = state.calcMode === "combat";
+        const bonus = isCombat ? s.force : s.recruit;
+        const base = Math.max(0, parseInt(els.calcBaseInput.value, 10) || 0);
+
+        els.calcModeCombat.classList.toggle("btn-primary", isCombat);
+        els.calcModeRecruit.classList.toggle("btn-primary", !isCombat);
+        els.calcBaseLabel.textContent = isCombat
+          ? "Somme Force des cartes actives"
+          : "Somme Recrutement des cartes actives";
+        els.calcResLabel.textContent = isCombat
+          ? "Total Combat (+Sharingan)"
+          : "Total Recrutement (+Sharingan)";
+        els.calcTotalValue.textContent = base + bonus;
+        els.calcSharinganSub.textContent = `${s.name} : +${bonus}`;
+      }
+
+      // Total courant du calculateur (base + bonus du mode actif).
+      function calcBaseTotal() {
+        const s = SHARINGAN_LEVELS[state.sharingan];
+        const base = Math.max(0, parseInt(els.calcBaseInput.value, 10) || 0);
+        const bonus = state.calcMode === "combat" ? s.force : s.recruit;
+        return base + bonus;
+      }
+
+      /* ---------- 6. ACTIONS — modifications d'état ---------- */
+
+      function clampTrack(value) {
+        return Math.max(0, Math.min(MAX_TRACK, value));
+      }
+
+      function addChakra(amount) {
+        state.chakra = clampTrack(state.chakra + amount);
+        renderTracks();
+        saveState();
+      }
+
+      function addMission(amount) {
+        state.mission = clampTrack(state.mission + amount);
+        renderTracks();
+        saveState();
+      }
+
+      // Payer un soin Infirmerie : 3 Chakra → main active (jeton sur 2), 2 Chakra → défausse.
+      function payHeal(cost) {
+        if (state.chakra < cost) {
+          showToast(`Chakra insuffisant (${state.chakra}/${cost})`);
+          return;
+        }
+        state.chakra -= cost;
+        if (cost === HEAL_COSTS.first) {
+          state.infirmaryCost = HEAL_COSTS.second;
+          addLog("Soin 1 payé (−3 Chakra) → main active. Jeton Infirmerie sur 2.");
+          showToast("Soin 1 payé (−3 Chakra)");
+        } else {
+          addLog("Soin 2 payé (−2 Chakra) → défausse.");
+          showToast("Soin 2 payé (−2 Chakra)");
+        }
+        renderTracks();
+        renderInfirmary();
+        saveState();
+      }
+
+      // Lancer le dé (ou choisir une face manuellement) puis afficher l'action.
       function selectDieFace(face, isRoll) {
         state.lastDie = face;
-        diceValue.textContent = face;
+        els.diceValue.textContent = face;
         if (face === 5) state.calcMode = "recruit";
         if (face === 6) state.calcMode = "combat";
         renderActionCard(face);
         renderCalculator();
         addLog(`${isRoll ? "Dé lancé" : "Face choisie"} : ${face} — ${DICE_ACTIONS[face].title} (Empl. #${face})`);
+        // Le guide avance automatiquement après le lancement.
+        state.guideDone[0] = true;
+        state.guideDone[1] = true;
+        renderGuide();
+        saveState();
       }
 
-      function renderCalculator() {
-        const s = SHARINGAN_LEVELS[state.sharingan];
-        const isCombat = state.calcMode === "combat";
-        const bonus = isCombat ? s.force : s.recruit;
-        const base = Math.max(0, parseInt(calcBaseInput.value, 10) || 0);
-        const total = base + bonus;
+      /* ---------- 7. GUIDE — pas-à-pas du tour ---------- */
 
-        calcModeCombat.classList.toggle("btn-primary", isCombat);
-        calcModeRecruit.classList.toggle("btn-primary", !isCombat);
-        calcBaseLabel.textContent = isCombat
-          ? "Somme Force des cartes actives"
-          : "Somme Recrutement des cartes actives";
-        calcResLabel.textContent = isCombat
-          ? "Total Combat (+Sharingan)"
-          : "Total Recrutement (+Sharingan)";
-        calcTotalValue.textContent = total;
-        calcSharinganSub.textContent = `${s.name} : +${bonus}`;
+      function currentGuideStep() {
+        return state.guideDone.findIndex(done => !done);
       }
 
-      // Événements principaux
-      document.getElementById("nextTurnBtn").addEventListener("click", () => {
+      function renderGuide() {
+        const current = currentGuideStep();
+        els.guideSteps.innerHTML = "";
+        GUIDE_STEPS.forEach((label, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "guide-step"
+            + (state.guideDone[i] ? " done" : "")
+            + (i === current ? " current" : "");
+          btn.innerHTML = `
+            <span class="guide-num">${state.guideDone[i] ? "✓" : i + 1}</span>
+            <span>${label}</span>
+          `;
+          btn.addEventListener("click", () => {
+            // Un clic coche (ou décoche) l'étape.
+            state.guideDone[i] = !state.guideDone[i];
+            renderGuide();
+            saveState();
+          });
+          els.guideSteps.appendChild(btn);
+        });
+      }
+
+      function resetGuide() {
+        state.guideDone = GUIDE_STEPS.map(() => false);
+        renderGuide();
+        saveState();
+      }
+
+      // Passage au tour suivant : remise du jeton Infirmerie + guide réinitialisé.
+      function nextTurn() {
         state.turn += 1;
-        state.infirmaryCost = 3;
+        state.infirmaryCost = HEAL_COSTS.first;
         renderTurnAndMenace();
         renderInfirmary();
+        resetGuide();
         addLog(`Passage au Tour ${state.turn} (jeton Infirmerie remis sur 3).`);
         showToast(`Tour ${state.turn}`);
-      });
+        saveState();
+      }
 
-      document.getElementById("startMadaraTurnBtn").addEventListener("click", () => {
-        state.infirmaryCost = 3;
+      /* ---------- 8. ÉVÉNEMENTS — câblage des boutons ---------- */
+
+      // Tour suivant (depuis l'en-tête ou la fin du guide).
+      $("nextTurnBtn").addEventListener("click", nextTurn);
+      $("guideNextTurnBtn").addEventListener("click", nextTurn);
+
+      // Recommencer le guide du tour en cours.
+      $("guideResetBtn").addEventListener("click", resetGuide);
+
+      // Début de tour Madara : jeton Infirmerie remis sur 3.
+      $("startMadaraTurnBtn").addEventListener("click", () => {
+        state.infirmaryCost = HEAL_COSTS.first;
         renderInfirmary();
+        state.guideDone[0] = true;
+        renderGuide();
         addLog("Début de tour Madara : jeton Infirmerie remis sur 3 Chakra.");
         showToast("Jeton Infirmerie remis sur 3");
+        saveState();
       });
 
-      document.getElementById("menacePlusBtn").addEventListener("click", () => {
-        if (state.menace < 9) {
+      // Jetons Menace.
+      $("menacePlusBtn").addEventListener("click", () => {
+        if (state.menace < MAX_MENACE) {
           state.menace += 1;
           renderTurnAndMenace();
-          addLog(`Jeton Menace retiré (${state.menace}/9).`);
-          if (state.menace === 9) showToast("Fin de partie atteinte (9/9) !");
+          addLog(`Jeton Menace retiré (${state.menace}/${MAX_MENACE}).`);
+          if (state.menace === MAX_MENACE) showToast("Fin de partie atteinte (9/9) !");
+          saveState();
         }
       });
 
-      document.getElementById("menaceMinusBtn").addEventListener("click", () => {
+      $("menaceMinusBtn").addEventListener("click", () => {
         if (state.menace > 0) {
           state.menace -= 1;
           renderTurnAndMenace();
-          addLog(`Correction jetons Menace (${state.menace}/9).`);
+          addLog(`Correction jetons Menace (${state.menace}/${MAX_MENACE}).`);
+          saveState();
         }
       });
 
+      // Niveau du Sharingan.
       document.querySelectorAll(".sharingan-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           state.sharingan = Number(btn.dataset.level);
           renderSharingan();
           const s = SHARINGAN_LEVELS[state.sharingan];
           addLog(`Sharingan → ${s.name} (+${s.force} Force / +${s.recruit} Recrutement).`);
+          saveState();
         });
       });
 
-      document.getElementById("chakraPlus").addEventListener("click", () => { addChakra(1); });
-      document.getElementById("chakraMinus").addEventListener("click", () => { addChakra(-1); });
-      document.getElementById("missionPlus").addEventListener("click", () => { addMission(1); });
-      document.getElementById("missionMinus").addEventListener("click", () => { addMission(-1); });
+      // Pistes Chakra & Mission.
+      $("chakraPlus").addEventListener("click", () => addChakra(1));
+      $("chakraMinus").addEventListener("click", () => addChakra(-1));
+      $("missionPlus").addEventListener("click", () => addMission(1));
+      $("missionMinus").addEventListener("click", () => addMission(-1));
 
-      infirmaryTokenBtn.addEventListener("click", () => {
-        state.infirmaryCost = state.infirmaryCost === 3 ? 2 : 3;
+      // Jeton Infirmerie : cliquer pour le retourner.
+      els.infirmaryTokenBtn.addEventListener("click", () => {
+        state.infirmaryCost = state.infirmaryCost === HEAL_COSTS.first
+          ? HEAL_COSTS.second
+          : HEAL_COSTS.first;
         renderInfirmary();
         showToast(`Jeton Infirmerie : ${state.infirmaryCost} Chakra`);
+        saveState();
       });
 
-      document.getElementById("resetInfirmaryBtn").addEventListener("click", () => {
-        state.infirmaryCost = 3;
+      $("resetInfirmaryBtn").addEventListener("click", () => {
+        state.infirmaryCost = HEAL_COSTS.first;
         renderInfirmary();
         showToast("Jeton Infirmerie remis sur 3");
+        saveState();
       });
 
-      document.getElementById("rollDiceBtn").addEventListener("click", () => {
-        diceBox.classList.remove("rolling");
-        void diceBox.offsetWidth;
-        diceBox.classList.add("rolling");
+      // Lanceur de dé : animation puis résultat.
+      $("rollDiceBtn").addEventListener("click", () => {
+        els.diceBox.classList.remove("rolling");
+        void els.diceBox.offsetWidth;
+        els.diceBox.classList.add("rolling");
 
         let ticks = 0;
         const interval = setInterval(() => {
-          diceValue.textContent = Math.floor(Math.random() * 6) + 1;
+          els.diceValue.textContent = Math.floor(Math.random() * 6) + 1;
           ticks++;
           if (ticks >= 7) {
             clearInterval(interval);
-            const finalFace = Math.floor(Math.random() * 6) + 1;
-            selectDieFace(finalFace, true);
+            selectDieFace(Math.floor(Math.random() * 6) + 1, true);
           }
         }, 65);
       });
 
+      // Choix manuel d'une face.
       document.querySelectorAll(".face-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          selectDieFace(Number(btn.dataset.face), false);
-        });
+        btn.addEventListener("click", () => selectDieFace(Number(btn.dataset.face), false));
       });
 
-      calcModeRecruit.addEventListener("click", () => {
-        state.calcMode = "recruit";
+      // Calculateur.
+      els.calcModeRecruit.addEventListener("click", () => { state.calcMode = "recruit"; renderCalculator(); });
+      els.calcModeCombat.addEventListener("click", () => { state.calcMode = "combat"; renderCalculator(); });
+      els.calcBaseInput.addEventListener("input", renderCalculator);
+
+      $("calcClearBtn").addEventListener("click", () => {
+        els.calcBaseInput.value = 0;
         renderCalculator();
       });
 
-      calcModeCombat.addEventListener("click", () => {
-        state.calcMode = "combat";
-        renderCalculator();
-      });
-
-      calcBaseInput.addEventListener("input", renderCalculator);
-
-      document.getElementById("calcClearBtn").addEventListener("click", () => {
-        calcBaseInput.value = 0;
-        renderCalculator();
-      });
-
-      document.getElementById("convertFailBtn").addEventListener("click", () => {
-        const s = SHARINGAN_LEVELS[state.sharingan];
-        const base = Math.max(0, parseInt(calcBaseInput.value, 10) || 0);
-        const total = base + s.force;
+      // Échec de combat : conversion de la Force en Mission (plafond 7).
+      $("convertFailBtn").addEventListener("click", () => {
+        const total = calcBaseTotal();
         if (total <= 0) {
           showToast("Total de Force égal à 0.");
           return;
         }
         addMission(total);
-        addLog(`Échec de combat : +${total} Force convertie en Mission (piste : ${state.mission}/7).`);
+        addLog(`Échec de combat : +${total} Force convertie en Mission (piste : ${state.mission}/${MAX_TRACK}).`);
         showToast(`+${total} Mission (plafond 7)`);
       });
 
-      document.getElementById("clearLogBtn").addEventListener("click", () => {
+      // Journal.
+      $("clearLogBtn").addEventListener("click", () => {
         state.log = [];
         renderLog();
+        saveState();
       });
 
-      // Tiroir aide-mémoire
-      const rulesToggleBtn = document.getElementById("rulesToggleBtn");
-      const rulesContent = document.getElementById("rulesContent");
-      const rulesChevron = document.getElementById("rulesChevron");
+      // Aide-mémoire des règles (rétractable).
+      const rulesToggleBtn = $("rulesToggleBtn");
+      const rulesContent = $("rulesContent");
+      const rulesChevron = $("rulesChevron");
       rulesToggleBtn.addEventListener("click", () => {
         const open = rulesContent.classList.toggle("open");
         rulesToggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
         rulesChevron.textContent = open ? "▴" : "▾";
       });
 
-      // Modal réinitialisation
-      document.getElementById("resetBtn").addEventListener("click", () => {
-        resetModal.classList.add("open");
-      });
-      document.getElementById("cancelResetBtn").addEventListener("click", () => {
-        resetModal.classList.remove("open");
-      });
-      document.getElementById("confirmResetBtn").addEventListener("click", () => {
+      // Réinitialisation (avec confirmation).
+      $("resetBtn").addEventListener("click", () => els.resetModal.classList.add("open"));
+      $("cancelResetBtn").addEventListener("click", () => els.resetModal.classList.remove("open"));
+      $("confirmResetBtn").addEventListener("click", () => {
         state.turn = 1;
         state.menace = 0;
         state.sharingan = 0;
         state.chakra = 0;
         state.mission = 0;
-        state.infirmaryCost = 3;
+        state.infirmaryCost = HEAL_COSTS.first;
         state.lastDie = null;
         state.calcMode = "combat";
         state.log = [];
-        calcBaseInput.value = 0;
-        diceValue.textContent = "–";
+        els.calcBaseInput.value = 0;
+        els.diceValue.textContent = "–";
         document.querySelectorAll(".face-btn").forEach(b => b.classList.remove("active"));
-        actionCardContainer.innerHTML = `<div class="step1-banner">Lancez le dé ou choisissez une face (1 à 6) pour afficher l'étape 1 (acquisition sur le terrain) et l'action de Madara Uchiwa.</div>`;
+        els.actionCardContainer.innerHTML = '<div class="step1-banner">Lancez le dé ou choisissez une face (1 à 6) pour afficher l\'étape 1 (acquisition sur le terrain) et l\'action de Madara Uchiwa.</div>';
+        clearSavedState();
         renderTurnAndMenace();
         renderSharingan();
         renderTracks();
         renderInfirmary();
         renderCalculator();
+        resetGuide();
         renderLog();
-        resetModal.classList.remove("open");
+        els.resetModal.classList.remove("open");
         showToast("Partie réinitialisée");
       });
 
-      // Initialisation
+      /* ---------- 9. INIT — démarrage ---------- */
+
+      loadState();              // reprend la partie sauvegardée s'il y en a une
+      if (state.lastDie) renderActionCard(state.lastDie);
       renderTurnAndMenace();
       renderSharingan();
       renderTracks();
       renderInfirmary();
       renderCalculator();
+      renderGuide();
       renderLog();
+      saveState();
+    })();
+  </script>
+
+  <script>
+    /* Système d'onglets */
+    (function () {
+      const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
+      const tabPanels = Array.from(document.querySelectorAll('[data-tab-panel]'));
+      const rulesToggleBtn = document.getElementById('rulesToggleBtn');
+      const rulesChevron = document.getElementById('rulesChevron');
+      const rulesContent = document.getElementById('rulesContent');
+      let rulesOpenedOnce = false;
+
+      function activateTab(name) {
+        tabButtons.forEach((btn) => {
+          const active = btn.dataset.tab === name;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle('active', panel.dataset.tabPanel === name);
+        });
+        // Ouvre automatiquement l'aide-mémoire quand on arrive sur l'onglet Règles
+        if (name === 'regles' && !rulesOpenedOnce && rulesToggleBtn && rulesContent && rulesContent.style.display !== 'block') {
+          rulesContent.style.display = 'block';
+          if (rulesToggleBtn.getAttribute('aria-expanded') === 'false') {
+            rulesToggleBtn.setAttribute('aria-expanded', 'true');
+            if (rulesChevron) rulesChevron.textContent = '▴';
+          }
+        }
+        if (name === 'regles') rulesOpenedOnce = true;
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+      });
     })();
   </script>
 </body>
